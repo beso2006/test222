@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 اختبار التربية الحركية لذوي الاحتياجات الخاصة</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+  :root {
+    --mint:    #B5EAD7;
+    --peach:   #FFDAC1;
+    --lavend:  #C7CEEA;
+    --yellow:  #FFEAA7;
+    --pink:    #FFB7C5;
+    --sky:     #AED9E0;
+    --cream:   #FFF9F0;
+    --dark:    #3D3D3D;
+    --correct: #52C97E;
+    --wrong:   #FF6B6B;
+    --shadow:  0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, #FFE0EC 0%, #C7CEEA 40%, #B5EAD7 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 780px;
+  }
+
+  /* ===== START SCREEN ===== */
+  #startScreen {
+    background: var(--cream);
+    border-radius: 32px;
+    padding: 50px 40px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    animation: fadeIn .5s ease;
+  }
+
+  .title-emoji { font-size: 72px; display: block; margin-bottom: 10px; }
+
+  #startScreen h1 {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--dark);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  #startScreen p {
+    font-size: 15px;
+    color: #777;
+    margin-bottom: 30px;
+    line-height: 1.8;
+  }
+
+  .info-cards {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 35px;
+    flex-wrap: wrap;
+  }
+
+  .info-card {
+    background: var(--lavend);
+    border-radius: 16px;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dark);
+    min-width: 120px;
+  }
+
+  .info-card span { display: block; font-size: 22px; margin-bottom: 4px; }
+
+  .btn-start {
+    background: linear-gradient(135deg, #C7CEEA, #B5EAD7);
+    border: none;
+    border-radius: 50px;
+    padding: 16px 50px;
+    font-size: 20px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    color: var(--dark);
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    transition: transform .2s, box-shadow .2s;
+  }
+
+  .btn-start:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quizScreen { display: none; animation: fadeIn .4s ease; }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.6);
+    border-radius: 50px;
+    height: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #B5EAD7, #C7CEEA, #FFB7C5);
+    transition: width .5s ease;
+  }
+
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    background: rgba(255,255,255,0.85);
+    border-radius: 20px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dark);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .badge span { font-size: 17px; }
+
+  .timer-badge {
+    background: var(--yellow);
+    border-radius: 20px;
+    padding: 8px 18px;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--dark);
+    min-width: 70px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    transition: background .3s;
+  }
+
+  .timer-badge.warning { background: var(--peach); }
+  .timer-badge.danger  { background: var(--wrong); color: white; animation: pulse .5s infinite alternate; }
+
+  .card {
+    background: var(--cream);
+    border-radius: 28px;
+    padding: 36px 36px 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .q-type-tag {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: .5px;
+  }
+
+  .tag-tf   { background: var(--mint);   color: #2a7a58; }
+  .tag-mcq  { background: var(--lavend); color: #4a4aaa; }
+  .tag-hard { background: var(--peach);  color: #b05a00; font-size: 11px; }
+
+  .q-tags { margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .q-number {
+    font-size: 13px;
+    color: #aaa;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .q-text {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1.75;
+    margin-bottom: 28px;
+  }
+
+  /* ===== TRUE/FALSE ===== */
+  .tf-row {
+    display: flex;
+    gap: 16px;
+  }
+
+  .tf-btn {
+    flex: 1;
+    border: 3px solid transparent;
+    border-radius: 18px;
+    padding: 20px 10px;
+    font-size: 22px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .tf-btn.true-btn  { background: #E8FBF1; color: #2a7a58; }
+  .tf-btn.false-btn { background: #FDECEA; color: #c0392b; }
+
+  .tf-btn:hover:not(:disabled) { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+  .tf-btn:disabled { cursor: not-allowed; opacity: .75; transform: none; }
+
+  .tf-btn.selected-correct { border-color: var(--correct); background: #d6f5e3; }
+  .tf-btn.selected-wrong   { border-color: var(--wrong);   background: #ffd6d6; }
+  .tf-btn.reveal-correct   { border-color: var(--correct); background: #d6f5e3; }
+
+  /* ===== MCQ ===== */
+  .mcq-options { display: flex; flex-direction: column; gap: 12px; }
+
+  .mcq-btn {
+    background: #F5F0FA;
+    border: 3px solid transparent;
+    border-radius: 16px;
+    padding: 14px 20px;
+    font-size: 16px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    color: var(--dark);
+    text-align: right;
+    cursor: pointer;
+    transition: transform .15s, border-color .15s, background .15s;
+    line-height: 1.6;
+  }
+
+  .mcq-btn:hover:not(:disabled) { transform: translateX(-4px); border-color: var(--lavend); background: var(--lavend); }
+  .mcq-btn:disabled { cursor: not-allowed; opacity: .75; transform: none; }
+
+  .mcq-btn.selected-correct { border-color: var(--correct); background: #d6f5e3; color: #1a6640; }
+  .mcq-btn.selected-wrong   { border-color: var(--wrong);   background: #ffd6d6; color: #8b0000; }
+  .mcq-btn.reveal-correct   { border-color: var(--correct); background: #d6f5e3; color: #1a6640; }
+
+  /* ===== FEEDBACK ===== */
+  .feedback-box {
+    border-radius: 18px;
+    padding: 16px 20px;
+    margin-top: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.7;
+    display: none;
+    animation: slideUp .3s ease;
+  }
+
+  .feedback-box.correct { background: #D6F5E3; color: #1a6640; }
+  .feedback-box.wrong   { background: #FFE0E0; color: #8b0000; }
+
+  .feedback-icon { font-size: 22px; margin-left: 8px; }
+
+  /* ===== CHECK BTN ===== */
+  .btn-check {
+    width: 100%;
+    border: none;
+    border-radius: 50px;
+    padding: 16px;
+    font-size: 18px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, #C7CEEA, #B5EAD7);
+    color: var(--dark);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    transition: transform .2s, box-shadow .2s;
+    margin-top: 14px;
+  }
+
+  .btn-check:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+  .btn-check:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn-check.next-mode { background: linear-gradient(135deg, #FFDAC1, #FFB7C5); }
+
+  /* ===== END SCREEN ===== */
+  #endScreen {
+    display: none;
+    background: var(--cream);
+    border-radius: 32px;
+    padding: 50px 40px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    animation: fadeIn .6s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .end-emoji { font-size: 80px; display: block; margin-bottom: 16px; }
+
+  #endScreen h2 {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--dark);
+    margin-bottom: 10px;
+  }
+
+  .final-score-big {
+    font-size: 72px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #C7CEEA, #B5EAD7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 10px 0;
+  }
+
+  .final-out-of {
+    font-size: 18px;
+    color: #999;
+    margin-bottom: 24px;
+  }
+
+  .grade-badge {
+    display: inline-block;
+    border-radius: 50px;
+    padding: 10px 30px;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 30px;
+  }
+
+  .grade-a { background: var(--mint);   color: #2a7a58; }
+  .grade-b { background: var(--yellow); color: #7a6020; }
+  .grade-c { background: var(--peach);  color: #8a4020; }
+  .grade-d { background: var(--pink);   color: #8a2040; }
+
+  .stats-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .stat-card {
+    border-radius: 18px;
+    padding: 16px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 110px;
+  }
+
+  .stat-card .stat-num { font-size: 28px; display: block; font-weight: 900; margin-bottom: 4px; }
+
+  .btn-restart {
+    background: linear-gradient(135deg, #C7CEEA, #B5EAD7);
+    border: none;
+    border-radius: 50px;
+    padding: 14px 44px;
+    font-size: 18px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    color: var(--dark);
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    transition: transform .2s;
+  }
+
+  .btn-restart:hover { transform: translateY(-3px); }
+
+  /* ===== BALLOONS ===== */
+  .balloon {
+    position: fixed;
+    bottom: -120px;
+    font-size: 48px;
+    animation: floatUp 4s ease-in forwards;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-110vh) rotate(30deg); opacity: 0; }
+  }
+
+  /* ===== CONFETTI ===== */
+  .confetti-piece {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    top: -20px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+    pointer-events: none;
+    z-index: 998;
+  }
+
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeIn  { from { opacity:0; transform: scale(.96); } to { opacity:1; transform: scale(1); } }
+  @keyframes slideUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes pulse   { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+  @media (max-width: 500px) {
+    .card { padding: 24px 20px 20px; }
+    .q-text { font-size: 16px; }
+    .tf-btn { font-size: 18px; padding: 16px 8px; }
+    .final-score-big { font-size: 56px; }
+    #startScreen { padding: 36px 24px; }
+    #endScreen   { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== START SCREEN ===== -->
+<div class="container">
+<div id="startScreen">
+  <span class="title-emoji">🏃‍♀️</span>
+  <h1>اختبار التربية الحركية<br>لذوي الاحتياجات الخاصة</h1>
+  <p>اختبار تفاعلي شامل مبني على محتوى كتاب<br>أ.د/ جيهان عزام — كلية التربية للطفولة المبكرة، جامعة القاهرة</p>
+  <div class="info-cards">
+    <div class="info-card"><span>✅</span>40 سؤال صح/خطأ</div>
+    <div class="info-card"><span>🔤</span>10 أسئلة اختيارية</div>
+    <div class="info-card"><span>⏱️</span>20 ثانية / سؤال</div>
+    <div class="info-card"><span>🏆</span>نظام نقاط</div>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">ابدأي اللعبة 🎮</button>
+</div>
+
+<!-- ===== QUIZ SCREEN ===== -->
+<div id="quizScreen">
+  <div class="top-row">
+    <div class="badge"><span>📝</span> سؤال <strong id="qNum">1</strong> / 50</div>
+    <div class="timer-badge" id="timerBadge">20</div>
+    <div class="badge"><span>⭐</span> النقاط: <strong id="score">0</strong></div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:2%"></div>
+  </div>
+
+  <div class="card" id="questionCard">
+    <div class="q-tags">
+      <span class="q-type-tag" id="qTypeTag">صح / خطأ</span>
+      <span class="q-type-tag tag-hard" id="qDiffTag" style="display:none">🎯 دقيق ومربك</span>
+    </div>
+    <div class="q-number" id="qNumSub"></div>
+    <div class="q-text" id="qText"></div>
+
+    <!-- TF buttons -->
+    <div class="tf-row" id="tfRow">
+      <button class="tf-btn true-btn"  id="btnTrue"  onclick="selectAnswer(true)">✅ صح</button>
+      <button class="tf-btn false-btn" id="btnFalse" onclick="selectAnswer(false)">❌ خطأ</button>
+    </div>
+
+    <!-- MCQ buttons -->
+    <div class="mcq-options" id="mcqRow" style="display:none"></div>
+
+    <div class="feedback-box" id="feedbackBox"></div>
+    <button class="btn-check" id="checkBtn" onclick="checkOrNext()">✔️ تحقق</button>
+  </div>
+</div>
+
+<!-- ===== END SCREEN ===== -->
+<div id="endScreen">
+  <span class="end-emoji" id="endEmoji">🎉</span>
+  <h2 id="endTitle">أحسنتِ!</h2>
+  <div class="final-score-big" id="finalScore">0</div>
+  <div class="final-out-of">من أصل 50 نقطة</div>
+  <div class="grade-badge" id="gradeBadge"></div>
+  <div class="stats-row">
+    <div class="stat-card" style="background:var(--mint)">
+      <span class="stat-num" id="stCorrect">0</span>إجابات صحيحة
+    </div>
+    <div class="stat-card" style="background:var(--pink)">
+      <span class="stat-num" id="stWrong">0</span>إجابات خاطئة
+    </div>
+    <div class="stat-card" style="background:var(--yellow)">
+      <span class="stat-num" id="stSkipped">0</span>منتهية الوقت
+    </div>
+  </div>
+  <button class="btn-restart" onclick="restartQuiz()">🔄 إعادة الاختبار</button>
+</div>
+</div><!-- /.container -->
+
+<script>
+// ===================================================
+//   QUESTIONS DATA
+// ===================================================
+const questions = [
+  // ===== TRUE/FALSE (Q1-40) =====
+  // ---- CHAPTER 1: Movement Education ----
+  {type:"tf", hard:false, q:"التربية الحركية هي مجموعة نشاطات موجَّهة بهدف تحقيق نمو حركي وبدني وعقلي واجتماعي شامل للطفل.", ans:true,  why:"التربية الحركية تستهدف النمو الشامل في جميع جوانبه."},
+  {type:"tf", hard:true,  q:"التربية الحركية والتربية البدنية مصطلحان متماثلان تمامًا لا فرق بينهما.", ans:false, why:"التربية الحركية أشمل؛ تركز على المعنى والتعلم الحركي، بينما تتمحور التربية البدنية حول اللياقة والأداء."},
+  {type:"tf", hard:false, q:"يُعدّ التعلم الحركي من خلال الحركة أساسًا لنمو الطفل المعرفي والاجتماعي.", ans:true, why:"الحركة وسيلة متكاملة تنمّي جوانب الطفل كلها."},
+  {type:"tf", hard:true,  q:"الحركات الانعكاسية هي أكثر أنواع الحركات قابلية للتعلم وتعديل السلوك.", ans:false, why:"الحركات الانعكاسية تلقائية لا إرادية، وهي الأقل قابلية للتعلم والتعديل."},
+  {type:"tf", hard:false, q:"تنقسم أهداف التربية الحركية لذوي الاحتياجات الخاصة إلى أهداف حركية وأخرى اجتماعية ونفسية وصحية وانفعالية.", ans:true, why:"هذا التصنيف الثنائي مذكور صراحة في الكتاب."},
+  {type:"tf", hard:true,  q:"يُشترط لكي يُعدّ النشاط الحركي 'تربية حركية' أن يكون مقيدًا بتعليمات ثابتة لا تتغير.", ans:false, why:"التربية الحركية تتيح للطفل الاستكشاف والإبداع وتحقيق أقصى إمكانياته."},
+  {type:"tf", hard:false, q:"يُشير جالاهيو (Gallhue) إلى أن الحركة وسيلة تعلم طبيعية تساعد الطفل على فهم نفسه وبيئته.", ans:true, why:"غالاهيو يرى الحركة منهجًا طبيعيًا لتعلم الطفل."},
+  {type:"tf", hard:true,  q:"الوعي الفراغي (Space Awareness) يشتمل على الاتجاه والمستوى والمحور فقط، دون المسار.", ans:false, why:"الوعي الفراغي يتضمن أيضًا المسار (المستقيم والمنحني والمتعرج)."},
+  {type:"tf", hard:false, q:"يقسم هير (Hare 1972) المجال النفسحركي إلى ستة مستويات تبدأ بالحركات الانعكاسية وتنتهي بالاتصال الحركي.", ans:true, why:"هذا هو تصنيف هير للمجال النفسحركي الوارد في الكتاب."},
+  {type:"tf", hard:true,  q:"القدرات الجسمية (البدنية) من تصنيف هير تشمل الحركات الأساسية الأصلية كالزحف والمشي.", ans:false, why:"القدرات البدنية تشمل التحمل والمرونة والقوة والرشاقة وليس الحركات الأصلية الأساسية."},
+
+  // ---- CHAPTER 2: History & Physical Education ----
+  {type:"tf", hard:false, q:"يُعزى الفضل لتيسو (Tissot) في اقتراح التمرينات الطبية لذوي الاحتياجات الخاصة لأول مرة.", ans:true, why:"تيسو كان أول من اقترح برامج رياضية طبية للأفراد ذوي الاحتياجات الخاصة."},
+  {type:"tf", hard:true,  q:"التربية البدنية المعدّلة (Adapted Physical Education) ظهرت لأول مرة عام 1781م.", ans:false, why:"ظهرت عام 1871م على يد تيسو، وليس 1781م."},
+  {type:"tf", hard:false, q:"كانت الحرب العالمية الأولى من أبرز العوامل التي أسهمت في تطوير التربية البدنية التأهيلية.", ans:true, why:"الحروب العالمية دفعت نحو تطوير برامج تأهيل العسكريين المعاقين."},
+  {type:"tf", hard:true,  q:"قانون (94-142) الصادر عام 1975م أعطى ذوي الاحتياجات الخاصة حق التعليم المجاني من سن الثالثة حتى العشرين.", ans:false, why:"القانون يكفل التعليم من سن الثالثة حتى الثامنة عشرة (18)، لا العشرين."},
+  {type:"tf", hard:false, q:"أُنشئت الأولمبياد الخاصة (Special Olympics) بمبادرة من عائلة كيندي عام 1968م.", ans:true, why:"أسستها يوريكا شرايفر من عائلة كيندي عام 1968م."},
+  {type:"tf", hard:true,  q:"قانون التأهيل (Rehabilitation Act) الصادر عام 1973م كان له أثر محدود ولم يمتد تطبيقه خارج الولايات المتحدة.", ans:false, why:"الكتاب يذكر أن أثره امتد إلى دول أخرى استلهمت قوانين مماثلة."},
+
+  // ---- CHAPTER 3: Disabilities ----
+  {type:"tf", hard:false, q:"يُعرَّف الإعاقة البصرية تربويًا بأنها حالة تستلزم اللجوء إلى التعلم عبر قنوات حسية غير بصرية.", ans:true, why:"هذا هو التعريف التربوي للإعاقة البصرية."},
+  {type:"tf", hard:true,  q:"العمى الكلي (Total Blindness) يعني أن الشخص يرى ضوءًا جزئيًا لكنه لا يتمكن من التمييز.", ans:false, why:"العمى الكلي يعني عدم الإحساس بالضوء نهائيًا. أما الإحساس الجزئي بالضوء فهو ما دون الـ 20/200."},
+  {type:"tf", hard:false, q:"تأخر النمو الحركي لدى الأطفال المعاقين بصريًا يرجع جزئيًا إلى الخوف والتردد في استكشاف البيئة.", ans:true, why:"غياب التحفيز البصري يقلل دافع الطفل للاستكشاف والحركة."},
+  {type:"tf", hard:true,  q:"الطفل الكفيف الذي يفقد بصره بعد سن الخامسة يكون في وضع حركي مماثل تمامًا لمن وُلد أعمى.", ans:false, why:"من فقد بصره لاحقًا يحتفظ بذاكرة بصرية تساعده حركيًا وتعليميًا."},
+  {type:"tf", hard:false, q:"تُصنّف الألعاب الإلكترونية ضمن أنواع الألعاب المناسبة للأطفال المكفوفين.", ans:true, why:"ألعاب إلكترونية خاصة مُكيَّفة تمكّن الكفيف من اللعب عبر الأوامر الصوتية والتغذية الصوتية."},
+  {type:"tf", hard:true,  q:"تؤكد الدراسات أن الطفل الكفيف لا يميل للعب مع الأطفال المبصرين ويفضل العزلة.", ans:false, why:"الطفل الكفيف يميل للعب الجماعي لكنه يحتاج ألعابًا مُكيَّفة تراعي قدراته."},
+  {type:"tf", hard:false, q:"يُعرَّف الأصم تربويًا بأنه الشخص الذي يعاني خسارة سمعية تجعله عاجزًا عن اكتساب اللغة بالطرق العادية.", ans:true, why:"هذا هو التعريف الوارد في المرجع من مصطلح (جود Good)."},
+  {type:"tf", hard:true,  q:"الطفل الأصم يُظهر مستوى ذكاء أقل بشكل ثابت مقارنة بالطفل العادي في كل الاختبارات.", ans:false, why:"ذكاء الطفل الأصم لا يختلف جوهريًا إلا في اختبارات تعتمد على الذكاء اللفظي."},
+  {type:"tf", hard:false, q:"من أساليب التواصل مع الأطفال الصم: التواصل الشفهي الكلامي، والتواصل الصامت بلغة الإشارة، والتواصل الكلي.", ans:true, why:"هذه الأساليب الثلاثة مذكورة في الكتاب للتواصل مع الصم والبكم."},
+  {type:"tf", hard:true,  q:"يُنصح بممارسة الأطفال المعاقين سمعيًا لرياضة الملاكمة كونها تنمي التوازن الجسمي.", ans:false, why:"الملاكمة مضرة للمعاق سمعيًا لأن الضربات الموجهة للرأس تعرّض الذين يعانون أمراضًا في الأذن لمخاطر جسيمة."},
+  {type:"tf", hard:false, q:"الصمم الخلقي يُعدّ الأكثر شيوعًا بنسبة حوالي 15% من إجمالي حالات الصمم.", ans:true, why:"هذه النسبة مذكورة في الكتاب."},
+
+  // ---- CHAPTER 4: Intellectual & Physical & Speech Disabilities ----
+  {type:"tf", hard:false, q:"تُعرَّف الإعاقة الذهنية حسب الجمعية الأمريكية للإعاقة الذهنية (AAMD) بأنها انخفاض ملحوظ في الأداء العقلي يظهر قبل بلوغ الثامنة عشرة.", ans:true, why:"هذا هو تعريف AAMD (1994) الوارد في الكتاب."},
+  {type:"tf", hard:true,  q:"فئة القابلين للتعلم (Educable) لديهم نسبة ذكاء بين 50 و75، وهم قادرون على التعلم الأكاديمي الكامل دون أي دعم.", ans:false, why:"القابلون للتعلم يحتاجون برامج موجهة وبطيئة خاصة، ولا يمكنهم التعلم الكامل دون دعم."},
+  {type:"tf", hard:false, q:"من الخصائص الحركية للأطفال المعاقين ذهنيًا: انخفاض اللياقة المهارية وضعف القدرات الانعكاسية.", ans:true, why:"الكتاب يذكر أن المعاق ذهنيًا أقل في اللياقة المهارية مقارنة بالأسوياء."},
+  {type:"tf", hard:true,  q:"مشكلة قصر فترة الانتباه لدى المعاقين ذهنيًا لا علاقة لها بضعف الذكاء الحركي.", ans:false, why:"ضعف التذكر وضعف الذكاء الحركي مرتبطان بمشكلة الانتباه لدى المعاقين ذهنيًا."},
+  {type:"tf", hard:false, q:"تشمل أهداف التربية الحركية للمعاقين ذهنيًا تنمية الاتجاهات الاجتماعية الصالحة والصحية الدائمة.", ans:true, why:"الأهداف الاجتماعية والصحية والانفعالية مذكورة صراحة ضمن أهداف التربية الحركية."},
+  {type:"tf", hard:true,  q:"الإعاقة الجسمية محددة التعريف بأنها فقط الإعاقات الناتجة عن الشلل الدماغي.", ans:false, why:"الإعاقة الجسمية أشمل وتضم اضطرابات متعددة كالبتر والتشوه والشلل من أسباب مختلفة."},
+  {type:"tf", hard:false, q:"تُقسَّم الحركات في التربية الحركية للمعاقين جسميًا إلى حركات بنائية وحركات غير بنائية.", ans:true, why:"هذا التقسيم مذكور في الكتاب لبرامج التربية الحركية."},
+  {type:"tf", hard:true,  q:"اضطراب اللغة والكلام لا يُؤثر على الجانب الاجتماعي والحركي للطفل.", ans:false, why:"اضطرابات اللغة والكلام تعوق التفاعل الاجتماعي وتؤثر على الأداء الحركي الجماعي."},
+  {type:"tf", hard:false, q:"أهمية برامج التربية الحركية للمعاقين جسميًا تتمثل في تطوير بدائل حركية تعوّض الوظائف المفقودة.", ans:true, why:"التربية الحركية تبحث عن بدائل وتكيفات لتحقيق الاستقلالية الحركية."},
+  {type:"tf", hard:true,  q:"يُقصد بـ 'اللياقة المرتبطة بالصحة' فقط القدرة على الجري لمسافات طويلة.", ans:false, why:"اللياقة المرتبطة بالصحة تشمل القوة والتحمل والمرونة والتركيب الجسمي وليس الجري فحسب."},
+  {type:"tf", hard:false, q:"دور معلمة الروضة في ألعاب الفناء يتضمن الإشراف على الأمان وتوجيه الأنشطة الحركية الملائمة.", ans:true, why:"الكتاب يؤكد الدور المزدوج للمعلمة في الإشراف والتوجيه الحركي."},
+
+  // ===== MCQ (Q41-50) =====
+  {type:"mcq", hard:false,
+   q:"ما المصطلح المُستخدَم للتعبير عن البرامج الحركية المُكيَّفة خصيصًا لذوي الاحتياجات الخاصة؟",
+   opts:["التربية البدنية العلاجية","التربية البدنية المعدّلة (Adapted Physical Education)","التربية النفسحركية","التربية الوقائية"],
+   ans:1, why:"المصطلح المعتمد أكاديميًا والمذكور في الكتاب هو التربية البدنية المعدلة Adapted Physical Education."},
+  {type:"mcq", hard:true,
+   q:"أيٌّ مما يلي يُعدّ من الأسباب الرئيسية لتأخر النمو الحركي لدى الأطفال المعاقين بصريًا؟",
+   opts:["ضعف العضلات الهيكلية","قلة الدافع للاستكشاف بسبب غياب التحفيز البصري","ضعف الذاكرة السمعية","انخفاض معدل الذكاء"],
+   ans:1, why:"الكتاب يصرح أن غياب التحفيز البصري يقلل دافع الطفل الكفيف لاستكشاف بيئته وبالتالي يُعيق نموه الحركي."},
+  {type:"mcq", hard:false,
+   q:"ما نسبة ذكاء فئة 'غير القابلين للتدريب' (Untrainable) في تصنيف الإعاقة الذهنية؟",
+   opts:["أقل من 30","بين 30 و50","بين 50 و75","بين 75 و90"],
+   ans:0, why:"فئة غير القابلين للتدريب لديهم نسبة ذكاء أقل من 30."},
+  {type:"mcq", hard:true,
+   q:"ما الفرق الجوهري بين 'الحركة الذاتية' للطفل المعاق بصريًا و'حركة الشعور' بالبيئة؟",
+   opts:["الحركة الذاتية تعتمد على الإيقاع والموسيقى فحسب","الحركة الذاتية هي الانتقال من مكان لآخر، بينما حركة الشعور تعني استشعار وملمس الأشياء","الحركتان متطابقتان","الحركة الذاتية خاصة بالأطفال الكفيفين خلقيًا فقط"],
+   ans:1, why:"الكتاب يُفرّق بين الحركة الذاتية (locomotion) والحركة الاستكشافية للشعور بالبيئة."},
+  {type:"mcq", hard:false,
+   q:"ما التصنيف التربوي الصحيح لفئة القابلين للتدريب (Trainable) في الإعاقة الذهنية؟",
+   opts:["نسبة ذكاء بين 75-90","نسبة ذكاء بين 50-75","نسبة ذكاء بين 30-50","نسبة ذكاء أقل من 30"],
+   ans:2, why:"القابلون للتدريب تتراوح نسبة ذكائهم بين 30-50، ويمكن تعليمهم مهارات حياتية واجتماعية بسيطة."},
+  {type:"mcq", hard:true,
+   q:"ما أبرز ما يُميّز برنامج التربية الحركية الفردي (IEP) للأطفال ذوي الاحتياجات الخاصة؟",
+   opts:["يُطبَّق على مجموعات فقط","يُصمَّم لكل طفل وفق قدراته الخاصة ويُدوَّن كتابيًا","يركز على الأنشطة الرياضية التنافسية فقط","يُعدّه الوالدان بمفردهما"],
+   ans:1, why:"البرنامج التعليمي الفردي IEP يُصمَّم خصيصًا لكل طفل بمشاركة فريق متعدد التخصصات ويُكتَب رسميًا."},
+  {type:"mcq", hard:false,
+   q:"ما الهدف الرئيسي من أنشطة 'لعب الأدوار' (Role Games) للأطفال المكفوفين؟",
+   opts:["تنمية القدرة على القراءة والكتابة","التعبير عن الشخصية وتنمية العلاقات الاجتماعية","تقوية العضلات الكبيرة","تعليم الرياضيات عبر الحركة"],
+   ans:1, why:"لعب الأدوار يتيح للطفل الكفيف التعبير الحر وبناء العلاقات الاجتماعية الإيجابية مع أقرانه."},
+  {type:"mcq", hard:true,
+   q:"أي من الأنشطة التالية يُنصح بتجنّبه مع المعاق سمعيًا أثناء التربية الحركية؟",
+   opts:["السباحة الحرة","الملاكمة والأنشطة التي تتعرض فيها الأذن لضربات","الجري والمشي","العاب الكرة الجماعية"],
+   ans:1, why:"الكتاب يُنبّه تحديدًا إلى خطورة الملاكمة على المعاق سمعيًا بسبب تعرض الأذن لضربات متكررة."},
+  {type:"mcq", hard:false,
+   q:"ما وصف اللعب الوظيفي (Functional Games) الصحيح للأطفال المكفوفين؟",
+   opts:["ألعاب تعتمد على التنافس الجماعي","ألعاب تعتمد على الحركة التكرارية لاكتشاف البيئة وتطوير الحواس","ألعاب إلكترونية متقدمة","ألعاب خيالية خيالية فقط"],
+   ans:1, why:"اللعب الوظيفي يقوم على الحركة التكرارية والبسيطة لاستكشاف الأشياء وتطوير الإحساس بالبيئة."},
+  {type:"mcq", hard:true,
+   q:"ما أبرز إسهام الحركة في تحقيق أهداف التواصل الاجتماعي لأطفال طيف التوحد؟",
+   opts:["تقليص وقت النوم","توفير فرص للتفاعل مع الآخرين بطريقة ممتعة وذات معنى","زيادة وقت الدراسة الأكاديمية","تقليل وزن الجسم"],
+   ans:1, why:"الكتاب يؤكد أن الأنشطة الحركية توفر فرصًا طبيعية لأطفال التوحد للتفاعل مع أقرانهم وتحسين مهاراتهم الاجتماعية."},
+];
+
+// ===================================================
+//   GAME STATE
+// ===================================================
+let idx = 0, score = 0, correct = 0, wrong = 0, skipped = 0;
+let timerInterval = null;
+let timeLeft = 20;
+let answered = false;
+let selectedAnswer = null;
+
+function startQuiz(){
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('quizScreen').style.display='block';
+  loadQuestion();
+}
+
+function loadQuestion(){
+  answered = false;
+  selectedAnswer = null;
+  const q = questions[idx];
+
+  // UI elements
+  document.getElementById('qNum').textContent = idx+1;
+  document.getElementById('qNumSub').textContent = `السؤال ${idx+1} من 50`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('progressFill').style.width = ((idx+1)/50*100)+'%';
+
+  // type tag
+  const typeTag = document.getElementById('qTypeTag');
+  const diffTag = document.getElementById('qDiffTag');
+  if(q.type==='tf'){
+    typeTag.textContent='✅❌ صح / خطأ';
+    typeTag.className='q-type-tag tag-tf';
+  } else {
+    typeTag.textContent='🔤 اختياري';
+    typeTag.className='q-type-tag tag-mcq';
+  }
+  diffTag.style.display = q.hard ? 'inline-block' : 'none';
+
+  // show correct input
+  const tfRow  = document.getElementById('tfRow');
+  const mcqRow = document.getElementById('mcqRow');
+
+  if(q.type==='tf'){
+    tfRow.style.display='flex';
+    mcqRow.style.display='none';
+    document.getElementById('btnTrue').className='tf-btn true-btn';
+    document.getElementById('btnFalse').className='tf-btn false-btn';
+    document.getElementById('btnTrue').disabled=false;
+    document.getElementById('btnFalse').disabled=false;
+  } else {
+    tfRow.style.display='none';
+    mcqRow.style.display='flex';
+    mcqRow.innerHTML='';
+    q.opts.forEach((o,i)=>{
+      const btn = document.createElement('button');
+      btn.className='mcq-btn';
+      btn.textContent = ['أ) ','ب) ','ج) ','د) '][i]+o;
+      btn.onclick = ()=>selectMCQ(i, btn);
+      mcqRow.appendChild(btn);
+    });
+  }
+
+  // feedback & check
+  const fb = document.getElementById('feedbackBox');
+  fb.style.display='none';
+  fb.className='feedback-box';
+  fb.innerHTML='';
+
+  const chk = document.getElementById('checkBtn');
+  chk.disabled=true;
+  chk.textContent='✔️ تحقق';
+  chk.className='btn-check';
+
+  // reset timer
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeft = 20;
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft<=0){
+      clearInterval(timerInterval);
+      if(!answered){ timeOut(); }
+    }
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const el = document.getElementById('timerBadge');
+  el.textContent=timeLeft;
+  el.className='timer-badge';
+  if(timeLeft<=10) el.classList.add('warning');
+  if(timeLeft<=5)  { el.classList.remove('warning'); el.classList.add('danger'); }
+}
+
+function selectAnswer(val){
+  if(answered) return;
+  selectedAnswer = val;
+  document.getElementById('btnTrue').className  = 'tf-btn true-btn'  + (val===true  ? ' selected': '');
+  document.getElementById('btnFalse').className = 'tf-btn false-btn' + (val===false ? ' selected': '');
+  const chk = document.getElementById('checkBtn');
+  chk.disabled=false;
+}
+
+function selectMCQ(i, btn){
+  if(answered) return;
+  selectedAnswer = i;
+  document.querySelectorAll('.mcq-btn').forEach(b=>b.className='mcq-btn');
+  btn.classList.add('selected-mcq');
+  btn.style.borderColor='#C7CEEA';
+  btn.style.background='var(--lavend)';
+  document.getElementById('checkBtn').disabled=false;
+}
+
+function timeOut(){
+  answered=true;
+  skipped++;
+  const q=questions[idx];
+  showFeedback(false, q.why, true);
+  revealAnswers();
+  const chk=document.getElementById('checkBtn');
+  chk.textContent='التالي ←';
+  chk.className='btn-check next-mode';
+  chk.disabled=false;
+}
+
+function checkOrNext(){
+  if(!answered){
+    // first click = check
+    if(selectedAnswer===null) return;
+    clearInterval(timerInterval);
+    answered=true;
+
+    const q=questions[idx];
+    let isCorrect=false;
+
+    if(q.type==='tf'){
+      isCorrect = (selectedAnswer===q.ans);
+    } else {
+      isCorrect = (selectedAnswer===q.ans);
+    }
+
+    if(isCorrect){ score++; correct++; }
+    else { wrong++; }
+    document.getElementById('score').textContent=score;
+
+    showFeedback(isCorrect, q.why, false);
+    revealAnswers();
+
+    const chk=document.getElementById('checkBtn');
+    chk.textContent='التالي ←';
+    chk.className='btn-check next-mode';
+  } else {
+    // second click = next
+    idx++;
+    if(idx>=questions.length){ showEnd(); }
+    else { loadQuestion(); }
+  }
+}
+
+function showFeedback(isCorrect, why, timeout){
+  const fb=document.getElementById('feedbackBox');
+  fb.style.display='block';
+  if(timeout){
+    fb.className='feedback-box wrong';
+    fb.innerHTML=`<span class='feedback-icon'>⏰</span> انتهى الوقت! <br><strong>الإجابة الصحيحة: </strong>${why}`;
+  } else if(isCorrect){
+    fb.className='feedback-box correct';
+    fb.innerHTML=`<span class='feedback-icon'>🎉</span> <strong>إجابة صحيحة!</strong> ${why}`;
+  } else {
+    fb.className='feedback-box wrong';
+    fb.innerHTML=`<span class='feedback-icon'>💡</span> <strong>إجابة خاطئة.</strong><br>${why}`;
+  }
+}
+
+function revealAnswers(){
+  const q=questions[idx];
+  if(q.type==='tf'){
+    const tb=document.getElementById('btnTrue');
+    const fb=document.getElementById('btnFalse');
+    tb.disabled=true; fb.disabled=true;
+    if(q.ans===true)  tb.classList.add('reveal-correct');
+    else              fb.classList.add('reveal-correct');
+    if(selectedAnswer===true  && !q.ans) tb.classList.add('selected-wrong');
+    if(selectedAnswer===false && q.ans)  fb.classList.add('selected-wrong');
+  } else {
+    document.querySelectorAll('.mcq-btn').forEach((btn,i)=>{
+      btn.disabled=true;
+      btn.style.borderColor='';
+      btn.style.background='';
+      if(i===q.ans) btn.className='mcq-btn reveal-correct';
+      else if(i===selectedAnswer && i!==q.ans) btn.className='mcq-btn selected-wrong';
+    });
+  }
+}
+
+function showEnd(){
+  clearInterval(timerInterval);
+  document.getElementById('quizScreen').style.display='none';
+  const es=document.getElementById('endScreen');
+  es.style.display='block';
+
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('stCorrect').textContent=correct;
+  document.getElementById('stWrong').textContent=wrong;
+  document.getElementById('stSkipped').textContent=skipped;
+
+  const pct = score/50;
+  let emoji,title,grade,gClass;
+  if(pct>=0.9){  emoji='🏆'; title='ممتاز! أنتِ نجمة الفصل!'; grade='ممتاز (A)'; gClass='grade-a'; }
+  else if(pct>=0.75){ emoji='🎉'; title='جيد جدًا! أداء رائع!'; grade='جيد جدًا (B)'; gClass='grade-b'; }
+  else if(pct>=0.6){ emoji='😊'; title='جيد! استمري في المراجعة.'; grade='جيد (C)'; gClass='grade-c'; }
+  else { emoji='📚'; title='راجعي المادة مرة أخرى.'; grade='يحتاج مراجعة (D)'; gClass='grade-d'; }
+
+  document.getElementById('endEmoji').textContent=emoji;
+  document.getElementById('endTitle').textContent=title;
+  const gb=document.getElementById('gradeBadge');
+  gb.textContent=grade;
+  gb.className='grade-badge '+gClass;
+
+  if(pct>=0.75) launchCelebration();
+}
+
+function launchCelebration(){
+  // balloons
+  const emojis=['🎈','🎉','🎊','⭐','🌟','💫','✨','🏆','🎯'];
+  for(let i=0;i<18;i++){
+    setTimeout(()=>{
+      const b=document.createElement('div');
+      b.className='balloon';
+      b.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      b.style.left=Math.random()*100+'vw';
+      b.style.animationDuration=(3+Math.random()*3)+'s';
+      b.style.fontSize=(36+Math.random()*30)+'px';
+      document.body.appendChild(b);
+      setTimeout(()=>b.remove(),6000);
+    },i*200);
+  }
+  // confetti
+  const colors=['#FFB7C5','#B5EAD7','#C7CEEA','#FFDAC1','#FFEAA7','#AED9E0'];
+  for(let i=0;i<60;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='confetti-piece';
+      c.style.left=Math.random()*100+'vw';
+      c.style.background=colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration=(2+Math.random()*3)+'s';
+      c.style.animationDelay=Math.random()+'s';
+      c.style.borderRadius=Math.random()>.5?'50%':'2px';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),5000);
+    },i*60);
+  }
+}
+
+function restartQuiz(){
+  idx=0; score=0; correct=0; wrong=0; skipped=0;
+  document.getElementById('score').textContent='0';
+  document.getElementById('endScreen').style.display='none';
+  document.getElementById('quizScreen').style.display='block';
+  loadQuestion();
+}
+</script>
+</body>
+</html>
